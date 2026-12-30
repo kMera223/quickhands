@@ -19,7 +19,8 @@ release or refund. Location matching later."
 - Later (not MVP): location matching with PostGIS, push notifications (Expo Notifications), maps (MapLibre + OpenStreetMap).
 
 ## Job state machine
-posted → accepted → awaiting_payment → held → confirmed → released
+posted → accepted → awaiting_payment → held → in_progress → work_done → confirmed → released
+The accepted worker moves held → in_progress (`start_work`) and in_progress → work_done (`complete_work`). `work_done` is only the worker's word: no money moves until the work is confirmed on site.
 cancelled (before held) · refunded (after held, on cancel or problem report)
 Every status change is a **guarded update** (`... where id = $1 and status = '<expected>'`); if 0 rows change, nothing happens.
 The app never updates `jobs.status` directly — only through Postgres functions (rpc) or Edge Functions.

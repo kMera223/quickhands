@@ -30,7 +30,8 @@ export default function JobScreen() {
         isEmployer ? false : hasApplied(id, userId),
       ]);
       return job && { job, applicants, applied };
-    }, [id, userId, isEmployer])
+    }, [id, userId, isEmployer]),
+    `id=eq.${id}`
   );
 
   if (!data) {
@@ -57,7 +58,7 @@ export default function JobScreen() {
       <Screen title={job.title} onRefresh={reload}>
         <ErrorText>{error}</ErrorText>
         <Text style={styles.price}>{formatPrice(job.price_pesewas)}</Text>
-        {mine && <JobProgress status={job.status} />}
+        {mine && <JobProgress status={job.status} forWorker={!isEmployer} />}
         {job.description && <Text style={styles.description}>{job.description}</Text>}
         <InfoList
           rows={[

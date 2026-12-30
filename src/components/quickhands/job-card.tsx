@@ -9,24 +9,37 @@ const statusText: Record<JobStatus, string> = {
   posted: 'Open',
   accepted: 'Worker accepted',
   awaiting_payment: 'Waiting for payment',
-  held: 'Payment held',
+  held: 'Payment secured',
+  in_progress: 'Work in progress',
+  work_done: 'Work done, waiting to be confirmed',
   confirmed: 'Work confirmed',
   released: 'Worker paid',
   cancelled: 'Cancelled',
   refunded: 'Refunded',
 };
 
-const steps: JobStatus[] = ['posted', 'accepted', 'awaiting_payment', 'held', 'confirmed', 'released'];
+const steps: JobStatus[] = [
+  'posted',
+  'accepted',
+  'awaiting_payment',
+  'held',
+  'in_progress',
+  'work_done',
+  'confirmed',
+  'released',
+];
 
 type Props = {
   job: Job;
   /** Adds the job's stage, for jobs the user is already part of. */
   showProgress?: boolean;
+  /** The person looking is the job's worker. */
+  forWorker?: boolean;
   /** Short line about what is happening with the job. */
   note?: string;
 };
 
-export function JobCard({ job, showProgress, note }: Props) {
+export function JobCard({ job, showProgress, forWorker, note }: Props) {
   const icon = getCategory(job)?.icon ?? 'tools';
 
   return (
@@ -47,18 +60,20 @@ export function JobCard({ job, showProgress, note }: Props) {
         <Text style={styles.price}>{formatPrice(job.price_pesewas)}</Text>
       </View>
 
-      {showProgress && <JobProgress status={job.status} />}
+      {showProgress && <JobProgress status={job.status} forWorker={forWorker} />}
       {note && <Text style={styles.detail}>{note}</Text>}
     </Pressable>
   );
 }
 
 /** The job's stage in words, with a bar. Cancelled and refunded jobs have no bar. */
-export function JobProgress({ status }: { status: JobStatus }) {
+export function JobProgress({ status, forWorker }: { status: JobStatus; forWorker?: boolean }) {
   const done = steps.indexOf(status) + 1;
   return (
     <View style={styles.progress}>
-      <Text style={styles.status}>{statusText[status]}</Text>
+      <Text style={styles.status}>
+        {forWorker && status === 'held' ? 'Payment secured, you can start' : statusText[status]}
+      </Text>
       {done > 0 && (
         <View accessibilityLabel={`Step ${done} of ${steps.length}`} style={styles.steps}>
           {steps.map((step, i) => (

@@ -18,7 +18,10 @@ export default function EmployerHome() {
     data: jobs,
     error,
     reload,
-  } = useLoad(useCallback(async () => (id ? getMyPostedJobs(id) : []), [id]));
+  } = useLoad(
+    useCallback(async () => (id ? getMyPostedJobs(id) : []), [id]),
+    id && `employer_id=eq.${id}`
+  );
 
   return (
     <Screen title={`Hi, ${profile?.full_name?.split(' ')[0] || 'there'}`} onRefresh={reload}>

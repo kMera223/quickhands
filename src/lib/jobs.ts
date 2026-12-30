@@ -78,6 +78,27 @@ export async function hasApplied(jobId: string, workerId: string) {
   return data !== null;
 }
 
+// ---------- Live updates ----------
+
+let channelCount = 0;
+
+/**
+ * Calls `changed` when a job matching `filter` is updated, e.g. `id=eq.<job id>`.
+ * Supabase only tells users about jobs they are allowed to read.
+ * Returns a function that stops listening.
+ */
+export function onJobChange(filter: string, changed: () => void) {
+  const channel = supabase
+    .channel(`jobs-${++channelCount}`) // each listener needs its own name
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'jobs', filter }, changed)
+    // Also check once listening starts, or restarts after losing internet
+    .on('system', {}, (message: { status?: string }) => {
+      if (message.status === 'ok') changed();
+    })
+    .subscribe();
+  return () => void supabase.removeChannel(channel);
+}
+
 // ---------- Changing ----------
 
 export async function postJob(job: Database['public']['Functions']['post_job']['Args']) {
@@ -116,6 +137,18 @@ export async function acceptWorker(jobId: string, workerId: string) {
 
 export async function cancelJob(jobId: string) {
   const { error } = await supabase.rpc('cancel_job', { p_job: jobId });
+  if (error) throw error;
+}
+
+/** Worker: held -> in_progress */
+export async function startWork(jobId: string) {
+  const { error } = await supabase.rpc('start_work', { p_job: jobId });
+  if (error) throw error;
+}
+
+/** Worker: in_progress -> work_done */
+export async function completeWork(jobId: string) {
+  const { error } = await supabase.rpc('complete_work', { p_job: jobId });
   if (error) throw error;
 }
 

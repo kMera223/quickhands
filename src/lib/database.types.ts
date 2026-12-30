@@ -295,6 +295,7 @@ export type Database = {
         Returns: undefined
       }
       cancel_job: { Args: { p_job: string }; Returns: undefined }
+      complete_work: { Args: { p_job: string }; Returns: undefined }
       post_job: {
         Args: {
           p_address: string
@@ -316,6 +317,7 @@ export type Database = {
         Args: { p_momo_network: string; p_momo_number: string }
         Returns: undefined
       }
+      start_work: { Args: { p_job: string }; Returns: undefined }
     }
     Enums: {
       job_status:
@@ -323,6 +325,8 @@ export type Database = {
         | "accepted"
         | "awaiting_payment"
         | "held"
+        | "in_progress"
+        | "work_done"
         | "confirmed"
         | "released"
         | "cancelled"
@@ -459,6 +463,8 @@ export const Constants = {
         "accepted",
         "awaiting_payment",
         "held",
+        "in_progress",
+        "work_done",
         "confirmed",
         "released",
         "cancelled",

@@ -16,7 +16,10 @@ export default function WorkerHome() {
     data: jobs,
     error,
     reload,
-  } = useLoad(useCallback(async () => (id ? getMyApplications(id) : []), [id]));
+  } = useLoad(
+    useCallback(async () => (id ? getMyApplications(id) : []), [id]),
+    id && `worker_id=eq.${id}`
+  );
 
   const booked = jobs?.filter((job) => job.worker_id === id) ?? [];
   const others = jobs?.filter((job) => job.worker_id !== id) ?? [];
@@ -29,7 +32,7 @@ export default function WorkerHome() {
 
       {booked.length > 0 && <SectionTitle>My jobs</SectionTitle>}
       {booked.map((job) => (
-        <JobCard key={job.id} job={job} showProgress />
+        <JobCard key={job.id} job={job} showProgress forWorker />
       ))}
 
       {others.length > 0 && <SectionTitle>My applications</SectionTitle>}
