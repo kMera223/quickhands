@@ -51,22 +51,34 @@ export type Database = {
       job_confirmations: {
         Row: {
           attempts: number
+          code_count: number
           code_hash: string
+          counting_since: string
           created_at: string
           job_id: string
+          sms_sent_at: string | null
+          verified_at: string | null
         }
         ComputedFields: never
         Insert: {
           attempts?: number
+          code_count?: number
           code_hash: string
+          counting_since?: string
           created_at?: string
           job_id: string
+          sms_sent_at?: string | null
+          verified_at?: string | null
         }
         Update: {
           attempts?: number
+          code_count?: number
           code_hash?: string
+          counting_since?: string
           created_at?: string
           job_id?: string
+          sms_sent_at?: string | null
+          verified_at?: string | null
         }
         Relationships: [
           {
@@ -111,6 +123,7 @@ export type Database = {
       jobs: {
         Row: {
           area: string
+          code_updated_at: string | null
           created_at: string
           description: string | null
           employer_id: string
@@ -124,6 +137,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           area: string
+          code_updated_at?: string | null
           created_at?: string
           description?: string | null
           employer_id: string
@@ -136,6 +150,7 @@ export type Database = {
         }
         Update: {
           area?: string
+          code_updated_at?: string | null
           created_at?: string
           description?: string | null
           employer_id?: string
@@ -296,6 +311,15 @@ export type Database = {
       }
       cancel_job: { Args: { p_job: string }; Returns: undefined }
       complete_work: { Args: { p_job: string }; Returns: undefined }
+      create_job_code: {
+        Args: { p_employer: string; p_job: string; p_resend: boolean }
+        Returns: {
+          code: string
+          worker_phone: string
+        }[]
+      }
+      get_code_status: { Args: { p_job: string }; Returns: string }
+      mark_code_sent: { Args: { p_job: string }; Returns: undefined }
       post_job: {
         Args: {
           p_address: string
@@ -318,6 +342,10 @@ export type Database = {
         Returns: undefined
       }
       start_work: { Args: { p_job: string }; Returns: undefined }
+      verify_job_code: {
+        Args: { p_code: string; p_job: string }
+        Returns: string
+      }
     }
     Enums: {
       job_status:

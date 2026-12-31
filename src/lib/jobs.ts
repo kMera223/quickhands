@@ -8,6 +8,9 @@ import { supabase } from '@/lib/supabase';
 export type Job = Tables<'jobs'>;
 export type JobStatus = Job['status'];
 
+/** What the database tells us about the confirmation code (see `get_code_status`). */
+export type CodeStatus = 'sent' | 'not_sent' | 'expired' | 'locked' | 'accepted';
+
 // ---------- Loading ----------
 
 /** Employer: the jobs I posted, newest first, with how many workers applied. */
@@ -64,6 +67,13 @@ export async function getApplicants(jobId: string) {
     .order('created_at');
   if (error) throw error;
   return data;
+}
+
+/** Employer or accepted worker: how the confirmation code is doing. Null if there is none. */
+export async function getCodeStatus(jobId: string) {
+  const { data, error } = await supabase.rpc('get_code_status', { p_job: jobId });
+  if (error) throw error;
+  return data as CodeStatus | null;
 }
 
 /** Worker: have I applied to this job? */
@@ -152,18 +162,40 @@ export async function completeWork(jobId: string) {
   if (error) throw error;
 }
 
-/** Asks our `create-payment` Edge Function for a Paystack link. It looks up the price itself. */
-export async function createPaymentLink(jobId: string): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('create-payment', {
-    body: { job_id: jobId },
-  });
+/** Calls one of our Edge Functions. */
+async function callFunction(name: string, body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke(name, { body });
   if (error instanceof FunctionsHttpError) {
     // The function answered with its own message, e.g. "Payments are not set up yet"
     const answer = await error.context.json().catch(() => null);
     if (answer?.error) throw { code: 'P0001', message: answer.error };
   }
   if (error) throw error;
-  return data.url;
+  return data;
+}
+
+/** Asks for a Paystack link. The function looks up the price itself. */
+export async function createPaymentLink(jobId: string): Promise<string> {
+  return (await callFunction('create-payment', { job_id: jobId })).url;
+}
+
+/**
+ * Employer: work_done -> confirmed, and text a code to the worker.
+ * `resend` sends a new code for a job that is already confirmed.
+ * The answer only says how the SMS went. The app never gets the code.
+ */
+export async function confirmWork(
+  jobId: string,
+  resend: boolean
+): Promise<'sent' | 'failed' | 'bad_number'> {
+  return (await callFunction('confirm-work', { job_id: jobId, resend })).sms;
+}
+
+/** Worker: enter the code from the SMS. */
+export async function verifyCode(jobId: string, code: string) {
+  const { data, error } = await supabase.rpc('verify_job_code', { p_job: jobId, p_code: code });
+  if (error) throw error;
+  return data as 'accepted' | 'wrong' | 'locked' | 'expired';
 }
 
 /** Same stages that `start_payment_attempt` allows. */

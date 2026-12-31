@@ -11,7 +11,14 @@ import { Screen, SectionTitle } from '@/components/quickhands/screen';
 import { WorkerActions } from '@/components/quickhands/worker-actions';
 import { Brand } from '@/constants/theme';
 import { useLoad } from '@/hooks/use-load';
-import { formatPrice, formatWhen, getApplicants, getJob, hasApplied } from '@/lib/jobs';
+import {
+  formatPrice,
+  formatWhen,
+  getApplicants,
+  getCodeStatus,
+  getJob,
+  hasApplied,
+} from '@/lib/jobs';
 import { useProfile } from '@/lib/session';
 
 /** One job. Employers see applicants and can cancel; workers can apply. */
@@ -29,7 +36,8 @@ export default function JobScreen() {
         isEmployer ? getApplicants(id) : [],
         isEmployer ? false : hasApplied(id, userId),
       ]);
-      return job && { job, applicants, applied };
+      const codeStatus = job?.status === 'confirmed' ? await getCodeStatus(id) : null;
+      return job && { job, applicants, applied, codeStatus };
     }, [id, userId, isEmployer]),
     `id=eq.${id}`
   );
@@ -49,7 +57,7 @@ export default function JobScreen() {
     );
   }
 
-  const { job, applicants, applied } = data;
+  const { job, applicants, applied, codeStatus } = data;
   const mine = job.employer_id === userId || job.worker_id === userId;
 
   return (
@@ -81,9 +89,22 @@ export default function JobScreen() {
         )}
 
         {isEmployer ? (
-          <EmployerActions job={job} applicants={applicants} onChanged={reload} />
+          <EmployerActions
+            job={job}
+            applicants={applicants}
+            codeStatus={codeStatus}
+            onChanged={reload}
+          />
         ) : (
-          userId && <WorkerActions job={job} applied={applied} workerId={userId} onChanged={reload} />
+          userId && (
+            <WorkerActions
+              job={job}
+              applied={applied}
+              codeStatus={codeStatus}
+              workerId={userId}
+              onChanged={reload}
+            />
+          )
         )}
       </Screen>
     </>

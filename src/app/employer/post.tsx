@@ -91,7 +91,7 @@ function PostJobForm({ startTitle }: { startTitle: string }) {
       <TextField label="Contact name (optional)" placeholder="Grandma" {...field('contactName')} />
       <TextField
         label="Contact phone"
-        hint="They’ll get a code by SMS to confirm the work."
+        hint="The worker can call them. You can too, to check the work was done."
         keyboardType="phone-pad"
         {...field('contactPhone')}
         error={missing('contactPhone', 'Enter their phone number')}

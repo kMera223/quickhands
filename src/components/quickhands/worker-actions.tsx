@@ -1,17 +1,24 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/quickhands/button';
+import { CodeForm } from '@/components/quickhands/code-form';
 import { ConfirmButton } from '@/components/quickhands/confirm-button';
 import { ErrorText, Muted } from '@/components/quickhands/message';
 import { SectionTitle } from '@/components/quickhands/screen';
 import { WalletForm } from '@/components/quickhands/wallet-form';
 import { errorText } from '@/lib/errors';
-import { applyToJob, completeWork, startWork, type Job } from '@/lib/jobs';
+import { applyToJob, completeWork, startWork, type CodeStatus, type Job } from '@/lib/jobs';
 
-type Props = { job: Job; applied: boolean; workerId: string; onChanged: () => Promise<void> };
+type Props = {
+  job: Job;
+  applied: boolean;
+  codeStatus: CodeStatus | null;
+  workerId: string;
+  onChanged: () => Promise<void>;
+};
 
-/** Worker's part of the job page: Apply (with the MoMo form if needed), Start work and Complete. */
-export function WorkerActions({ job, applied, workerId, onChanged }: Props) {
+/** Worker's part of the job page: Apply (with the MoMo form if needed), Start work, Complete and the code. */
+export function WorkerActions({ job, applied, codeStatus, workerId, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [needsWallet, setNeedsWallet] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -54,7 +61,9 @@ export function WorkerActions({ job, applied, workerId, onChanged }: Props) {
           />
         );
       case 'work_done':
-        return <Muted>You’ve finished your part. The work must be confirmed before you’re paid.</Muted>;
+        return <Muted>You’ve finished your part. We’ll text you a code when the employer confirms.</Muted>;
+      case 'confirmed':
+        return <CodeForm jobId={job.id} status={codeStatus} onChanged={onChanged} />;
       default:
         return null;
     }

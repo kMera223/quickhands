@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmButton } from '@/components/quickhands/confirm-button';
+import { ConfirmWork } from '@/components/quickhands/confirm-work';
 import { InfoList } from '@/components/quickhands/info-list';
 import { Muted } from '@/components/quickhands/message';
 import { PayButton } from '@/components/quickhands/pay-button';
@@ -11,6 +12,7 @@ import {
   canCancel,
   cancelJob,
   canPay,
+  type CodeStatus,
   type getApplicants,
   type Job,
 } from '@/lib/jobs';
@@ -18,11 +20,12 @@ import {
 type Props = {
   job: Job;
   applicants: Awaited<ReturnType<typeof getApplicants>>;
+  codeStatus: CodeStatus | null;
   onChanged: () => Promise<void>;
 };
 
-/** Employer's part of the job page: applicants, Accept, Pay and Cancel. */
-export function EmployerActions({ job, applicants, onChanged }: Props) {
+/** Employer's part of the job page: applicants, Accept, Pay, Cancel and Confirm work. */
+export function EmployerActions({ job, applicants, codeStatus, onChanged }: Props) {
   const chosen = applicants.find((a) => a.worker_id === job.worker_id)?.profiles;
 
   return (
@@ -68,6 +71,8 @@ export function EmployerActions({ job, applicants, onChanged }: Props) {
       )}
 
       {canPay(job.status) && <PayButton jobId={job.id} onChanged={onChanged} />}
+
+      <ConfirmWork job={job} codeStatus={codeStatus} onChanged={onChanged} />
 
       {canCancel(job.status) && (
         <ConfirmButton

@@ -11,11 +11,17 @@ const statusText: Record<JobStatus, string> = {
   awaiting_payment: 'Waiting for payment',
   held: 'Payment secured',
   in_progress: 'Work in progress',
-  work_done: 'Work done, waiting to be confirmed',
+  work_done: 'Work done, waiting for you to confirm',
   confirmed: 'Work confirmed',
   released: 'Worker paid',
   cancelled: 'Cancelled',
   refunded: 'Refunded',
+};
+
+// Stages the worker sees in different words
+const workerText: Partial<Record<JobStatus, string>> = {
+  held: 'Payment secured, you can start',
+  work_done: 'Waiting for employer to confirm',
 };
 
 const steps: JobStatus[] = [
@@ -72,7 +78,7 @@ export function JobProgress({ status, forWorker }: { status: JobStatus; forWorke
   return (
     <View style={styles.progress}>
       <Text style={styles.status}>
-        {forWorker && status === 'held' ? 'Payment secured, you can start' : statusText[status]}
+        {(forWorker && workerText[status]) || statusText[status]}
       </Text>
       {done > 0 && (
         <View accessibilityLabel={`Step ${done} of ${steps.length}`} style={styles.steps}>
