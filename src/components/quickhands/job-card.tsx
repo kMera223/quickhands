@@ -13,7 +13,7 @@ const statusText: Record<JobStatus, string> = {
   in_progress: 'Work in progress',
   work_done: 'Work done, waiting for you to confirm',
   confirmed: 'Work confirmed',
-  released: 'Worker paid',
+  released: 'Worker paid (test payout)',
   cancelled: 'Cancelled',
   refunded: 'Refunded',
 };
@@ -66,19 +66,22 @@ export function JobCard({ job, showProgress, forWorker, note }: Props) {
         <Text style={styles.price}>{formatPrice(job.price_pesewas)}</Text>
       </View>
 
-      {showProgress && <JobProgress status={job.status} forWorker={forWorker} />}
+      {showProgress && <JobProgress job={job} forWorker={forWorker} />}
       {note && <Text style={styles.detail}>{note}</Text>}
     </Pressable>
   );
 }
 
 /** The job's stage in words, with a bar. Cancelled and refunded jobs have no bar. */
-export function JobProgress({ status, forWorker }: { status: JobStatus; forWorker?: boolean }) {
+export function JobProgress({ job, forWorker }: { job: Job; forWorker?: boolean }) {
+  const { status } = job;
+  const paidText = `Payment released: ${formatPrice(job.price_pesewas)} (test payout)`;
+  const forWorkerText = status === 'released' ? paidText : workerText[status];
   const done = steps.indexOf(status) + 1;
   return (
     <View style={styles.progress}>
       <Text style={styles.status}>
-        {(forWorker && workerText[status]) || statusText[status]}
+        {(forWorker && forWorkerText) || statusText[status]}
       </Text>
       {done > 0 && (
         <View accessibilityLabel={`Step ${done} of ${steps.length}`} style={styles.steps}>

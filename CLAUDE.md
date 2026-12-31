@@ -22,7 +22,8 @@ and the worker enters a code sent to them by SMS (sandbox); release or refund. L
 posted → accepted → awaiting_payment → held → in_progress → work_done → confirmed → released
 The accepted worker moves held → in_progress (`start_work`) and in_progress → work_done (`complete_work`). `work_done` is only the worker's word.
 The employer moves work_done → confirmed (`confirm-work` Edge Function), which texts a code to the worker. The worker enters it in the app (`verify_job_code`), which sets `job_confirmations.verified_at`. The job stays `confirmed`.
-**Release needs both:** status `confirmed` and `verified_at` set.
+The app then calls `release_payment` as the worker, which moves confirmed → released. It runs right after the code is accepted, and again when the worker opens a verified job that isn't released yet.
+**Release needs all three:** status `confirmed`, `verified_at` set, and a payment with status `success`.
 cancelled (before held) · refunded (after held, on cancel or problem report)
 Every status change is a **guarded update** (`... where id = $1 and status = '<expected>'`); if 0 rows change, nothing happens.
 The app never updates `jobs.status` directly — only through Postgres functions (rpc) or Edge Functions.
@@ -42,7 +43,7 @@ The app never updates `jobs.status` directly — only through Postgres functions
 - Transfers (release) use a deterministic reference (`release_<jobId>`) so retries can't pay twice.
 - If a payment succeeds for a job that was cancelled meanwhile, refund it automatically.
 - The webhook Edge Function is deployed with `--no-verify-jwt`. All others require a logged-in user.
-- **Paystack Transfers are blocked on our account.** So "release" will be a **simulated payout**: a ledger entry in our database (still using the `release_<jobId>` reference), with no real transfer. **Pending supervisor approval.**
+- **Paystack Transfers are blocked on our account.** So "release" is a **simulated payout** (`release_payment`): in one transaction the payment becomes `released` with `transfer_reference` = `release_<jobId>`, `released_at` and `payout_simulated = true`, and the job becomes `released`. No real transfer; never call Paystack's transfer API. The app labels it "test payout". A second call returns `already released` and changes nothing. **Pending supervisor approval.**
 
 ## Build phases
 0. Accounts & tools — done
@@ -51,7 +52,7 @@ The app never updates `jobs.status` directly — only through Postgres functions
 3. Screens: auth (pick role), employer post job / my jobs / applicants / accept, worker open jobs / apply / my jobs
 4. Held payment: create-payment Edge Function, Paystack checkout in browser, idempotent webhook
 5. Confirmation: employer confirms (confirm-work Edge Function), code by SMS to the worker (Africa's Talking sandbox), worker enters it in the app
-6. Release (simulated payout, pending supervisor approval) or refund
+6. Release (simulated payout, pending supervisor approval) — built. Refund after `held` — not built yet
 7. Tests: duplicate webhooks, fake signatures, wrong, expired and replaced codes, double release, refund-after-release, simultaneous accepts
 
 ## Working style

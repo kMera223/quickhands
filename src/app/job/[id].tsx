@@ -66,7 +66,7 @@ export default function JobScreen() {
       <Screen title={job.title} onRefresh={reload}>
         <ErrorText>{error}</ErrorText>
         <Text style={styles.price}>{formatPrice(job.price_pesewas)}</Text>
-        {mine && <JobProgress status={job.status} forWorker={!isEmployer} />}
+        {mine && <JobProgress job={job} forWorker={!isEmployer} />}
         {job.description && <Text style={styles.description}>{job.description}</Text>}
         <InfoList
           rows={[

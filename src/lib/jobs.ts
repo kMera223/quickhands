@@ -198,6 +198,13 @@ export async function verifyCode(jobId: string, code: string) {
   return data as 'accepted' | 'wrong' | 'locked' | 'expired';
 }
 
+/** Worker: confirmed -> released, once the code is accepted. A simulated payout: no real money moves. */
+export async function releasePayment(jobId: string) {
+  const { data, error } = await supabase.rpc('release_payment', { p_job: jobId });
+  if (error) throw error;
+  return data as 'released' | 'already released';
+}
+
 /** Same stages that `start_payment_attempt` allows. */
 export const canPay = (status: JobStatus) => status === 'accepted' || status === 'awaiting_payment';
 

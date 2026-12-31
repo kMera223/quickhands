@@ -184,7 +184,10 @@ export type Database = {
           created_at: string
           id: string
           job_id: string
+          payout_simulated: boolean
           reference: string
+          refund_started_at: string | null
+          released_at: string | null
           status: string
           transfer_reference: string | null
         }
@@ -194,7 +197,10 @@ export type Database = {
           created_at?: string
           id?: string
           job_id: string
+          payout_simulated?: boolean
           reference: string
+          refund_started_at?: string | null
+          released_at?: string | null
           status?: string
           transfer_reference?: string | null
         }
@@ -203,7 +209,10 @@ export type Database = {
           created_at?: string
           id?: string
           job_id?: string
+          payout_simulated?: boolean
           reference?: string
+          refund_started_at?: string | null
+          released_at?: string | null
           status?: string
           transfer_reference?: string | null
         }
@@ -337,6 +346,7 @@ export type Database = {
         Args: { p_amount_pesewas: number; p_reference: string }
         Returns: string
       }
+      release_payment: { Args: { p_job: string }; Returns: string }
       set_payout_details: {
         Args: { p_momo_network: string; p_momo_number: string }
         Returns: undefined

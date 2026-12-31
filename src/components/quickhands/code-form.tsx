@@ -2,20 +2,21 @@ import { useState } from 'react';
 
 import { Button } from '@/components/quickhands/button';
 import { ErrorText, Muted } from '@/components/quickhands/message';
+import { ReleasePayment } from '@/components/quickhands/release-payment';
 import { TextField } from '@/components/quickhands/text-field';
 import { errorText } from '@/lib/errors';
 import { verifyCode, type CodeStatus } from '@/lib/jobs';
 
 type Props = { jobId: string; status: CodeStatus | null; onChanged: () => Promise<void> };
 
-/** Worker types the 6-digit code from the SMS. */
+/** Worker types the 6-digit code from the SMS. Once it is accepted, the payment is released. */
 export function CodeForm({ jobId, status, onChanged }: Props) {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  if (status === 'accepted') return <Muted>Code accepted, waiting for payment</Muted>;
+  if (status === 'accepted') return <ReleasePayment jobId={jobId} onChanged={onChanged} />;
   if (status === 'expired') {
     return <Muted>Your code has expired. Ask the employer to tap Resend code.</Muted>;
   }
